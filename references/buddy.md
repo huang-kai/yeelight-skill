@@ -1,16 +1,20 @@
-# PrimeBuddy 中的易来灯控
+# BotBuddy 中的易来灯控
 
-技能提供独立 CLI，不实现 Buddy Context 或宿主函数。可选工具映射、资源与期限放在 Buddy 自己的 `cfg/skill-adapters.example.yaml`；用户覆盖文件为 `~/.primebuddy/cfg/skill-adapters.yaml`，`cfg/pkg.yaml` 仅保存技能包信息。
+易来通过独立 CLI 提供服务。[包清单](../cfg/pkg.yaml)声明 `set_power`、参数类型和命令映射。[槽位声明](../cfg/slots.yaml)补充普通话首轮识别和本地约束。两种规划路径最终都调用同一个动作。
 
-## 参数与流程
+## 从清单到确认
 
-宿主先执行 `context` 只读取得真实房间、设备名，再用 `check-power` 预检及 `preview-power --text 用户原话` 核对目标。预览返回 `question` 非空时必须让用户确认；未知目标、重名或上下文不可用时不能先执行。
+1. `context` 只读取得真实房间与设备名。范围为房间时，房间必须唯一。范围为单灯时，灯名在全屋唯一即可，重名时加上房间再查。
+2. `preview-power` 再次核对目标并返回 `question`。语音直传时 `--text` 传空字符串，不能把模型拟定的目标回填成用户原话。确认内容应包含动作、房间或灯名。未知目标、重名或清单不可用时先停下。
+3. 等待用户单独确认后，宿主执行 `check-power`，预检通过才调用 `set-power`。模型的文字回复和用户上一句中的示例都不能授权写入。
+
+下面的命令只演示命令行参数，使用 `--simulate` 不会发送开关。真实使用仍由宿主处理预览与授权。
 
 普通开关命令：
 
 ```bash
 python3 main.py --config /path/config.yaml --data-dir /path/data --runtime-dir /path/runtime \
-  set-power --power false --scope device --room 客厅 --device 吸顶灯
+  set-power --power false --scope device --room 客厅 --device 吸顶灯 --simulate
 ```
 
 `--power` 为 `true/false` 或 `on/off`。`device` 范围需要设备名，可用房间消除重名；`room` 范围只提供房间；`home` 仅在用户明确要求全屋时使用，房间和设备为空。参数由宿主独立映射，业务程序不导入宿主模块。

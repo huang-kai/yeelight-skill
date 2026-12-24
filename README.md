@@ -1,6 +1,6 @@
 # 易来灯控 yeelight
 
-易来灯控通过本地 `yeelight-home` MCP 接口打开或关闭灯具、房间或全屋灯光。当前准备包版本 **0.3.1**，业务和命令行入口均可独立运行，不导入 PrimeBuddy。
+易来灯控通过本地 `yeelight-home` MCP 接口打开或关闭灯具、房间或全屋灯光。当前准备包版本 **0.3.1**，业务和命令行入口均可独立运行，不导入 BotBuddy。
 
 当前只接入开关，不支持亮度、色温、渐变、闪烁、循环变色或场景。
 
@@ -8,7 +8,7 @@
 
 配合 BotBuddy 的 `feat/voice-cutoff-omni` 分支，普通话下默认读取 [cfg/slots.yaml](cfg/slots.yaml)。目标明确时可一次生成开关计划。房间、灯名和全屋范围分别校验，重名或缺少目标时先问清楚。比如“把壁灯关掉”遇到两个房间都有壁灯时，需要补充房间。
 
-原有清单查询、预览确认、预检和实际开关流程保留。WAV 直传时没有独立转写，预览可能要求再次确认房间或灯具。全屋操作始终需要用户确认。将槽位文件中的 `enabled` 改为 `false` 后重启 BotBuddy，即可只关闭这个技能的 Beta。独立运行 CLI 不读取槽位文件。
+原有清单查询、预览确认、预检和实际开关流程保留。WAV 直传没有独立转写，预览会复述范围、目标和开关方向，等待用户确认。房间、单灯和全屋都要确认。将槽位文件中的 `enabled` 改为 `false` 后重启 BotBuddy，即可只关闭这个技能的 Beta。独立运行 CLI 不读取槽位文件。
 
 ## 安装与配置
 
@@ -75,18 +75,18 @@ profile: null
 
 SIGINT、SIGTERM、SIGHUP 使业务停止继续等待，关闭自身 MCP 进程；已发给云端的开关可能继续生效。取消和强杀都不表示撤销控制，不自动恢复灯具原状态。本技能没有持续运行的灯效，也没有通用 `stop/recover` 命令；需要核对实际状态后，再决定下一步。
 
-## 接入 PrimeBuddy
+## 接入 BotBuddy
 
-本版本配套 PrimeBuddy 1.2.0。框架声明的易来兼容范围为 `>=0.3.0, <0.4.0`，推荐 `0.3.1`；后续以目标框架的 `release.json` 为准。首次安装技能：
+在 BotBuddy 向导里勾选 `yeelight` 即可进入技能向导。如果已有框架，也可从独立 RPK 安装。
 
 ```bash
-primebuddy skill install ./yeelight-0.3.1.rpk
-primebuddy skill configure yeelight
+botbuddy skill install ./yeelight-0.3.1.rpk
+botbuddy skill list
 ```
 
-Buddy 在自己的适配配置中选择已有的 `context`、预检、预览和控制命令，管理参数、任务资源和期限；技能不实现宿主 Context 或生命周期函数，`cfg/pkg.yaml` 仅保留包信息。详见 [宿主接入说明](references/buddy.md)。
+若已安装同版旧包，重新配置只会更新账号和家庭等设置。需要更新技能代码时，先正常退出语音会话，确认文件来自目标分支，再执行 `botbuddy skill install ./yeelight-0.3.1.rpk --replace`。没有准备好外部工具或登录授权时可选择稍后配置，以后运行 `botbuddy skill configure yeelight`。
 
-已有托管安装时，先退出语音会话，再用 `primebuddy update --check` 检查，使用 `primebuddy update` 联合更新框架与已安装技能；保留原配置和启用状态，不重新配置外部工具账号。旧框架 1.0.0 尚无更新命令，首次须在原安装板解压新框架包并运行 `source ./scripts/install.sh`。外部源码目录由用户自行更新，更新器只检查和提示。旧易来 0.2.0 不能继续使用新版 Buddy 的 CLI 适配；独立使用本技能不要求安装 Buddy。
+[包清单](cfg/pkg.yaml)声明现有 CLI 调用和资源，沿用兼容的 `primebuddy` 配置键。独立的[槽位文件](cfg/slots.yaml)只描述语义和约束。语音识别不会新增另一个控制命令。详见[宿主接入说明](references/buddy.md)。
 
 ## 开发与验证
 
@@ -97,7 +97,7 @@ python3 main.py --check
 python3 -m unittest discover -s tests -v
 ```
 
-测试只使用模拟 MCP，不连接家庭或灯具。由框架源码目录运行 `python3 src/primebuddy/tools/build_release.py --skill ../primebuddy-skills/yeelight` 可打 RPK；私有配置和外部账号不要放进发布包。
+测试只使用模拟 MCP，不连接家庭或灯具。由框架源码目录运行 `python3 src/botbuddy/tools/build_release.py --skill ../BotSkills-voice-cutoff-omni/yeelight` 可打 RPK。私有配置和外部账号不要放进发布包。
 
 ## 开源协议
 

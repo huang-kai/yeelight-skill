@@ -6,6 +6,7 @@ from .business.feedback import parse_power_state
 from .business.intent import IntentError, validate as validate_intent
 import re
 def validate(args):
+    """按开关灯业务规则核对目标范围和参数组合，统一报告参数错误。"""
     try:
         validate_intent(dict(args, intent='set_power'))
     except IntentError as error:
@@ -13,6 +14,7 @@ def validate(args):
 
 
 def check_power(power, scope, room, device, *, config, simulate=False):
+    """检查目标参数和家庭配置，预检阶段不发送开关指令。"""
     validate(dict(power=power, scope=scope, room=room, device=device))
     if not simulate and not config.get('house_id', ''):
         raise SkillError('未配置易来家庭 ID')
@@ -30,6 +32,7 @@ def context(config, check=lambda: None):
         return {'status': response['status'], 'message': '易来目标清单读取失败。'}
     entities = response.get('result', {}).get('entities', [])
     def valid(entity):
+        """过滤空名称、过长名称和带控制字符的设备条目。"""
         name = entity.get('name')
         return isinstance(name, str) and 0 < len(name) <= 80 and not any(ord(c) < 32 for c in name)
     entities = [e for e in entities if isinstance(e, dict) and valid(e)]
@@ -41,6 +44,7 @@ def context(config, check=lambda: None):
 
 
 def confirmation(args, text, snapshot):
+    """检查真实目标是否唯一，并根据用户原文判断是否需要再次确认。"""
     normalized = lambda value: re.sub(r'[\s，,。！？!?、的]', '', value)
     if args['scope'] == 'home':
         return None if any(word in text for word in ('全屋', '所有灯', '全部灯')) else '全屋范围需确认'
@@ -60,6 +64,7 @@ def confirmation(args, text, snapshot):
 
 
 def preview_power(power, scope, room, device, text, *, config, check=lambda: None, simulate=False):
+    """只读预览即将控制的灯，缺少独立转写时直接复述动作和目标。"""
     check_power(power, scope, room, device, config=config, simulate=simulate)
     snapshot = {'status': 'unavailable'} if simulate else context(config, check)
     if not simulate and snapshot['status'] != 'success':
@@ -75,6 +80,7 @@ def preview_power(power, scope, room, device, text, *, config, check=lambda: Non
 
 
 def describe(args):
+    """把开关方向和房间、单灯或全屋范围合成可播报的描述。"""
     target = args['device'] if args['scope'] == 'device' else args['room'] + '灯'
     if args['scope'] == 'home':
         target = '全屋灯'
@@ -108,6 +114,7 @@ def confirm_delayed_state(args, config, check):
 
 
 def set_power(power, scope, room, device, *, config, check=lambda: None, simulate=False):
+    """提交一次灯控请求，区分已核实状态、仅受理和失败结果。"""
     args = {'power': power, 'scope': scope, 'room': room, 'device': device}
     check_power(power, scope, room, device, config=config, simulate=simulate)
     check()

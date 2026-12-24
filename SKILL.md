@@ -14,14 +14,14 @@ compatibility: 需要可执行且已登录的 yeelight-home，以及家庭访问
 
 需要已安装并登录的 `yeelight-home`、家庭访问权限和已配置的家庭 ID。准备步骤见 [README](README.md)。
 
-在技能目录使用 `python3 main.py context` 查询目标，使用 `python3 main.py set-power` 执行开关。PrimeBuddy 等宿主可在自己的配置中映射这些普通命令；接入细节见 [宿主调用说明](references/buddy.md)。
+在技能目录使用 `python3 main.py context` 查询目标，使用 `python3 main.py set-power` 执行开关。BotBuddy 使用包内已声明的动作和参数，接入细节见 [宿主调用说明](references/buddy.md)。
 
 ## 工作流
 
 1. 读取真实房间与设备清单，使用清单中的名称规划目标。
 2. 确认开或关，以及灯具、房间或全屋范围。多个同名或近似候选时先询问；只有用户明确要求全屋时才操作全屋。
 3. 名称近音且唯一时，可提出真实名称供用户确认，确认前不执行。
-4. 执行前用 `check-power` 预检，使用 `preview-power` 核对用户原话并处理返回的确认问题，再调用开关命令；执行时会再次校验目标。等待状态核实后反馈。
+4. 先用 `preview-power` 预览目标。没有独立转写时保留空原文，仍需处理确认问题。获得必要确认后，用 `check-power` 预检，再调用开关命令。等待状态核实后反馈。
 
    ```bash
    python3 main.py set-power --power false --scope room --room 厨房
@@ -46,4 +46,4 @@ compatibility: 需要可执行且已登录的 yeelight-home，以及家庭访问
 ## 参考
 
 - [安装、账号与配置](README.md)
-- [PrimeBuddy 目标查询、参数与任务依赖](references/buddy.md)：使用该宿主时读取。
+- [BotBuddy 目标查询、参数与任务依赖](references/buddy.md)：使用该宿主时读取。
