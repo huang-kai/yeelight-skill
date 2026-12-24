@@ -68,7 +68,8 @@ def preview_power(power, scope, room, device, text, *, config, check=lambda: Non
     description = describe(args)
     question = confirmation(args, text, snapshot)
     if question:
-        question = description[2:] + '（' + question + '）'
+        # WAV 直传没有独立转写，不能据此断言用户说错了目标名。
+        question = description[2:] if not text.strip() else description[2:] + '（' + question + '）'
     return {'status': 'success', 'message': '灯控目标已预览，未执行开关。',
             'question': question, 'description': description}
 

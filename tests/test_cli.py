@@ -27,6 +27,14 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(result['description'], '正在打开客厅的天际线灯')
         writer.assert_not_called()
 
+    def test_missing_transcript_still_confirms_target_without_claiming_a_correction(self):
+        with patch.object(skill, 'context', return_value=self.snapshot):
+            for args, question in [(self.args, '打开客厅的天际线灯'),
+                                   (dict(power=True, scope='room', room='客厅', device=''), '打开客厅灯'),
+                                   (dict(power=False, scope='home', room='', device=''), '关闭全屋灯')]:
+                result = skill.preview_power(**args, text='', config={'house_id': 'test'})
+                self.assertEqual(result['question'], question)
+
     def test_corrected_name_and_added_room_require_confirmation(self):
         for text in ('打开客厅的天气线灯', '打开天际线灯'):
             with patch.object(skill, 'context', return_value=self.snapshot):

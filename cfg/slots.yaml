@@ -1,0 +1,28 @@
+# 普通话语音 Beta。改为 false 后重启 BotBuddy，恢复普通 Agent 规划。
+version: 1
+enabled: true
+intents:
+  set_power:
+    description: 用户明确开关一处灯光时直接调用。指定具体灯名即可提交，不必先问房间，宿主会查重名。只说开灯或关灯时要追问目标。亮度、颜色、定时、场景、查询、否定和转述都不适用。
+    slots:
+      power: 开灯为 true，关灯为 false。听从用户最后明确的纠正，不猜测开关。
+      scope: 只指定房间用 room，具体灯具用 device，明确全屋或所有灯才用 home。不知道地点时追问。
+      room: 只填用户说出的房间原名，如厨房。不含“的灯”或“灯”后缀。未提及时填空字符串。
+      device: 只填用户说出的具体灯名，如壁灯。泛称“灯”不算设备名。控制房间或全屋时必须填空字符串。
+    ask: 请说一下要打开还是关闭哪个房间的灯，或者哪盏灯？
+    constraints:
+      - when: {scope: room}
+        require_nonempty: [room]
+        require_empty: [device]
+        unique: {rooms: room}
+        ask: 请再说一下房间名，还有要开灯还是关灯？
+      - when: {scope: device}
+        require_nonempty: [device]
+        unique: {devices: {name: device, room: room}}
+        ask: 没有找到唯一的灯具。请说清要打开还是关闭哪个房间的哪盏灯？
+      - when: {scope: home, power: true}
+        require_empty: [room, device]
+        confirm: 打开全屋的灯
+      - when: {scope: home, power: false}
+        require_empty: [room, device]
+        confirm: 关闭全屋的灯
