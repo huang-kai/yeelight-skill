@@ -1,6 +1,6 @@
-# PrimeBuddy 中的易来灯控
+# BotBuddy 中的易来灯控
 
-技能提供独立 CLI，不实现 Buddy Context 或宿主函数。可选工具映射、资源与期限放在 Buddy 自己的 `cfg/skill-adapters.example.yaml`；用户覆盖文件为 `~/.primebuddy/cfg/skill-adapters.yaml`，`cfg/pkg.yaml` 仅保存技能包信息。
+技能提供独立 CLI，不实现 Buddy Context 或宿主函数。可选工具映射、资源与期限放在 Buddy 自己的 `cfg/skill-adapters.example.yaml`；用户覆盖文件为 `~/.botbuddy/cfg/skill-adapters.yaml`，`cfg/pkg.yaml` 仅保存技能包信息。
 
 ## 参数与流程
 

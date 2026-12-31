@@ -39,15 +39,27 @@ def cancellation(immediate=False):
             signal.signal(signum, handler)
 
 
+def buddy_home():
+    explicit = os.environ.get('BOTBUDDY_HOME', os.environ.get('PRIMEBUDDY_HOME'))
+    if explicit is not None:
+        return Path(explicit).expanduser()
+    current, legacy = Path.home() / '.botbuddy', Path.home() / '.primebuddy'
+    if current.exists() and legacy.exists() and current.resolve() != legacy.resolve():
+        raise SkillError('同时存在 ~/.botbuddy 和 ~/.primebuddy，请设置 BOTBUDDY_HOME 明确选择。')
+    return legacy if legacy.exists() else current
+
+
 def paths(config=None, data=None, runtime=None):
-    home = Path(os.environ.get('PRIMEBUDDY_HOME', Path.home() / '.primebuddy'))
-    data = Path(data or os.environ.get('YEELIGHT_DATA', os.environ.get('PRIMEBUDDY_SKILL_DATA', home / 'data/yeelight'))).expanduser()
+    selected = data or os.environ.get('YEELIGHT_DATA', os.environ.get('BOTBUDDY_SKILL_DATA', os.environ.get('PRIMEBUDDY_SKILL_DATA')))
+    data = Path(buddy_home() / 'data/yeelight' if selected is None else selected).expanduser()
     runtime = Path(runtime or os.environ.get('YEELIGHT_RUNTIME', data / 'runtime')).expanduser()
     for path in (data, runtime):
         path.mkdir(parents=True, exist_ok=True, mode=0o700)
         path.chmod(0o700)
-    fallback = data / 'config.yaml' if (data / 'config.yaml').exists() else home / 'cfg/skills/yeelight/config.yaml'
-    config = Path(config or os.environ.get('YEELIGHT_CONFIG', os.environ.get('PRIMEBUDDY_SKILL_CONFIG', fallback))).expanduser()
+    selected = config or os.environ.get('YEELIGHT_CONFIG', os.environ.get('BOTBUDDY_SKILL_CONFIG', os.environ.get('PRIMEBUDDY_SKILL_CONFIG')))
+    if selected is None:
+        selected = data / 'config.yaml' if (data / 'config.yaml').exists() else buddy_home() / 'cfg/skills/yeelight/config.yaml'
+    config = Path(selected).expanduser()
     return config, data, runtime
 
 

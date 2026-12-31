@@ -9,7 +9,7 @@ import time
 from ..configuration import DEFAULT_EXECUTABLE
 from ..business.feedback import LightError
 
-logger = logging.getLogger('primebuddy.skills.yeelight.mcp_client')
+logger = logging.getLogger('botbuddy.skills.yeelight.mcp_client')
 
 
 class LocalMcp:

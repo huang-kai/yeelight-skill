@@ -14,7 +14,7 @@ compatibility: 需要可执行且已登录的 yeelight-home，以及家庭访问
 
 需要已安装并登录的 `yeelight-home`、家庭访问权限和已配置的家庭 ID。准备步骤见 [README](README.md)。
 
-在技能目录使用 `python3 main.py context` 查询目标，使用 `python3 main.py set-power` 执行开关。PrimeBuddy 等宿主可在自己的配置中映射这些普通命令；接入细节见 [宿主调用说明](references/buddy.md)。
+在技能目录使用 `python3 main.py context` 查询目标，使用 `python3 main.py set-power` 执行开关。BotBuddy 等宿主可在自己的配置中映射这些普通命令；接入细节见 [宿主调用说明](references/buddy.md)。
 
 ## 工作流
 
@@ -46,4 +46,4 @@ compatibility: 需要可执行且已登录的 yeelight-home，以及家庭访问
 ## 参考
 
 - [安装、账号与配置](README.md)
-- [PrimeBuddy 目标查询、参数与任务依赖](references/buddy.md)：使用该宿主时读取。
+- [BotBuddy 目标查询、参数与任务依赖](references/buddy.md)：使用该宿主时读取。

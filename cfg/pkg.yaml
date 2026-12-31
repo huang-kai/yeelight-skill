@@ -1,10 +1,10 @@
 user_id: robot_local
-version: 0.3.1
+version: 0.3.2
 sdk_version: v1.0.0
 package_name: yeelight
-author: PrimeBuddy
+author: BotBuddy
 description: 通过本地 stdio MCP 打开或关闭灯具、房间或全屋灯光。
-primebuddy:
+botbuddy:
   version: 1
   mode: task
   cli:

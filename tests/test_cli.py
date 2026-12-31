@@ -62,7 +62,7 @@ class IndependenceTests(unittest.TestCase):
             for node in ast.walk(ast.parse(path.read_text())):
                 names = ([node.module or ''] if isinstance(node, ast.ImportFrom) else
                          [alias.name for alias in node.names] if isinstance(node, ast.Import) else [])
-                self.assertFalse(any(name == 'primebuddy' or name.startswith('primebuddy.') for name in names), str(path))
+                self.assertFalse(any(name == 'botbuddy' or name.startswith('botbuddy.') for name in names), str(path))
 
     def test_standalone_check_simulation_and_preview_without_framework(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -71,7 +71,7 @@ class IndependenceTests(unittest.TestCase):
                 code = '''import importlib.abc,runpy,sys
 class Block(importlib.abc.MetaPathFinder):
  def find_spec(self,fullname,path=None,target=None):
-  if fullname=='primebuddy' or fullname.startswith('primebuddy.'):
+  if fullname=='botbuddy' or fullname.startswith('botbuddy.'):
    raise AssertionError('framework dependency')
 sys.meta_path.insert(0,Block())
 sys.argv=''' + repr([str(ROOT / 'main.py'), '--data-dir', directory, '--config', str(Path(directory) / 'empty.yaml'), *args]) + '''

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""独立易来 CLI：配置、查询真实目标和执行开关，不需要 PrimeBuddy。"""
+"""独立易来 CLI：配置、查询真实目标和执行开关，不需要 BotBuddy。"""
 import argparse
 import json
 import logging
