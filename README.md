@@ -1,6 +1,8 @@
-# 易来灯控 yeelight
+# 易来灯控（yeelight-skill）
 
 易来灯控通过本地 `yeelight-home` MCP 接口打开或关闭灯具、房间或全屋灯光。当前准备包版本 **0.3.1**，业务和命令行入口均可独立运行，不导入 BotBuddy。
+
+源码仓库为 [yeelight-skill](https://github.com/huang-kai/yeelight-skill)。BotBuddy 中的技能名仍为 `yeelight`，原有配置和账号继续沿用。
 
 当前只接入开关，不支持亮度、色温、渐变、闪烁、循环变色或场景。
 
@@ -97,7 +99,11 @@ python3 main.py --check
 python3 -m unittest discover -s tests -v
 ```
 
-测试只使用模拟 MCP，不连接家庭或灯具。由框架源码目录运行 `python3 src/botbuddy/tools/build_release.py --skill ../BotSkills-voice-cutoff-omni/yeelight` 可打 RPK。私有配置和外部账号不要放进发布包。
+测试只使用模拟 MCP，不连接家庭或灯具。将 `BotBuddy` 与 `yeelight-skill` 放在同一父目录下，在 `yeelight-skill` 根目录运行以下命令生成 RPK。私有配置和外部账号请保留在本地。
+
+```bash
+python3 ../BotBuddy/src/botbuddy/tools/build_release.py --skill . --output-dir dist
+```
 
 ## 开源协议
 
